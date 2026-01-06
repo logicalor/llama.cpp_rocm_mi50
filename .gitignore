@@ -1,0 +1,5 @@
+# Environment variables (contains sensitive config)
+.env
+
+# Workspace directory (contains cloned repos and builds)
+workspace/

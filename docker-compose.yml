@@ -1,0 +1,39 @@
+services:
+  llama-rocm:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: llama-rocm-container
+    hostname: llama-rocm
+    
+    # Enable GPU access for AMD GPUs
+    devices:
+      - /dev/kfd
+      - /dev/dri
+    
+    # Environment variables from .env file
+    environment:
+      - LLAMA_MODEL=${LLAMA_MODEL:-}
+      - LLAMA_PORT=${LLAMA_PORT:-8080}
+      - LLAMA_GPU_LAYERS=${LLAMA_GPU_LAYERS:-99}
+      - LLAMA_CTX_SIZE=${LLAMA_CTX_SIZE:-4096}
+      - LLAMA_EXTRA_ARGS=${LLAMA_EXTRA_ARGS:-}
+      - HSA_OVERRIDE_GFX_VERSION=${HSA_OVERRIDE_GFX_VERSION:-9.0.6}
+      - HIP_VISIBLE_DEVICES=${HIP_VISIBLE_DEVICES:-}
+    
+    # Expose llama-server port
+    ports:
+      - "${LLAMA_PORT:-8080}:${LLAMA_PORT:-8080}"
+    
+    # Volume mounts
+    volumes:
+      - /dev/shm:/dev/shm
+      - ${WORKSPACE_PATH:-./workspace}:/workspace
+      - ${MODELS_PATH:-./models}:/models:ro
+    
+    # Allow privileged access for GPU access
+    privileged: true
+    
+    # Keep container running
+    stdin_open: true
+    tty: true
